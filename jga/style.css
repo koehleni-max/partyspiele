@@ -1,0 +1,149 @@
+/* JGA-Spieltag: Handy zuerst, grosse Knoepfe, auch angetrunken bedienbar. */
+:root{--see:#14213d;--see2:#1f3260;--gold:#fca311;--gold2:#ffd27a;--papier:#fbf7ef;--fg:#1b1b1b;--grau:#6b6f7a;--rand:#e3ddd0;
+--a:#e85d04;--b:#0a9396;--gruen:#2a9d58;--gelb:#e9b10a;--rot:#c1121f;--r:16px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--papier);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+font-size:17px;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.laedt{padding:40px;text-align:center;color:var(--grau)}
+#druck{display:none}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:5;background:var(--see);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px}
+.kopf h1{font-size:19px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kopf .netz{font-size:13px;padding:4px 9px;border-radius:99px;background:#ffffff22;white-space:nowrap}
+.kopf .netz.aus{background:var(--rot)}
+.kopf .ich{font-size:13px;opacity:.85;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+main{max-width:720px;margin:0 auto;padding:14px 12px}
+h2{font-size:21px;margin:18px 4px 10px}
+h3{font-size:18px;margin:14px 4px 8px}
+.klein{font-size:14px;color:var(--grau)}
+.karte{background:#fff;border:1px solid var(--rand);border-radius:var(--r);padding:14px;margin:0 0 12px;overflow-wrap:anywhere}
+.reihe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spalte{display:flex;flex-direction:column;gap:8px}
+.breit{flex:1;min-width:0}
+
+/* Knoepfe */
+.k{border:0;border-radius:14px;padding:14px 16px;min-height:54px;font-weight:700;background:var(--see2);color:#fff;font-size:17px;
+line-height:1.2;overflow-wrap:anywhere}
+.k:active{transform:scale(.97)}
+.k.gold{background:var(--gold);color:#1b1b1b}
+.k.hell{background:#efe9dc;color:var(--fg)}
+.k.gruen{background:var(--gruen)}
+.k.rot{background:var(--rot)}
+.k.voll{width:100%}
+.k.mini{min-height:40px;padding:8px 12px;font-size:15px;border-radius:11px}
+.k:disabled{opacity:.45}
+.team-a{--t:var(--a)}.team-b{--t:var(--b)}
+.k.team{background:var(--t);color:#fff}
+
+input,select,textarea{width:100%;padding:13px 12px;border:2px solid var(--rand);border-radius:12px;background:#fff;min-height:52px}
+textarea{min-height:90px}
+label{display:block;font-weight:600;margin:10px 2px 6px}
+
+/* Untere Leiste */
+.leiste{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--see);display:grid;grid-template-columns:repeat(7,1fr);
+padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.leiste button{background:none;border:0;color:#cfd6e6;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;
+font-size:11px;min-height:62px;min-width:0}
+.leiste button b{font-size:24px;line-height:1.1;font-weight:400}
+.leiste button.an{color:var(--gold);}
+.leiste button.an b{transform:scale(1.12)}
+.leiste .punkt{position:relative}
+.leiste .punkt::after{content:"";position:absolute;top:4px;right:22%;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+
+/* Tafel */
+.stand{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stand .team{border-radius:var(--r);padding:14px 10px;color:#fff;background:var(--t);text-align:center;min-width:0}
+.stand .team .n{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.stand .team .p{font-size:46px;font-weight:800;line-height:1.1}
+.stand .team .l{font-size:13px;opacity:.9;overflow-wrap:anywhere}
+.aufschl{font-size:14px;color:var(--grau);margin-top:8px}
+.aufschl td{padding:2px 6px}
+.aufschl td:not(:first-child){text-align:right}
+.chronik{margin:0;padding:0;list-style:none}
+.chronik li{padding:6px 2px;border-bottom:1px solid var(--rand);font-size:15px}
+.chronik li:last-child{border:0}
+.chronik time{color:var(--grau);font-size:13px;margin-right:6px}
+
+/* Bingo */
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.feld{min-height:66px;border:2px solid var(--rand);background:#fff;border-radius:10px;padding:4px 2px;font-size:11.5px;line-height:1.15;
+display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative;color:var(--fg);
+overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.feld.wartet{background:#fff4cc;border-color:var(--gelb)}
+.feld.ok{background:var(--t);border-color:var(--t);color:#fff;font-weight:700}
+.feld.frei{background:var(--see);color:var(--gold);font-size:20px;border-color:var(--see)}
+.feld .bild{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.28}
+.feld span{position:relative}
+.feld.linie{box-shadow:0 0 0 3px var(--gold) inset}
+.umschalter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+
+/* Aufgaben */
+.aufgabe{display:flex;flex-direction:column;gap:10px}
+.aufgabe .titel{font-weight:600}
+.aufgabe .pkt{display:inline-block;background:var(--gold);color:#1b1b1b;border-radius:99px;padding:2px 9px;font-size:13px;font-weight:700;margin-left:6px}
+.marke{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:5px 10px;font-size:14px;background:#efe9dc;max-width:100%;overflow-wrap:anywhere}
+.marke.ok{background:var(--t);color:#fff}
+.marke.wartet{background:#fff4cc}
+
+/* Zaehler */
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.person .name{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.person .name small{display:block;font-weight:400;color:var(--grau);font-size:13px}
+.zaehl{display:flex;align-items:center;gap:6px}
+.zaehl .zahl{font-size:28px;font-weight:800;min-width:42px;text-align:center}
+.zaehl .plus{width:64px;height:58px;border-radius:14px;border:0;background:var(--gold);font-size:22px;font-weight:800}
+.zaehl .minus{width:40px;height:44px;border-radius:12px;border:0;background:#efe9dc;font-size:20px}
+.zaehl.wasser .plus{background:#9ad1f5}
+.ich-karte{border:3px solid var(--gold)}
+.sieger{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+
+/* Quiz */
+.wahl{display:grid;grid-template-columns:1fr;gap:8px}
+.wahl .k{text-align:left;background:#efe9dc;color:var(--fg);font-weight:600}
+.wahl .k.gewaehlt{background:var(--see2);color:#fff}
+.wahl .k.richtig{background:var(--gruen);color:#fff}
+.wahl .k.falsch{background:#f3c4c8}
+
+/* Fotos */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.fotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block}
+.beweis{width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#000}
+
+/* Plan */
+.plan li{list-style:none;display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--rand)}
+.plan{margin:0;padding:0}
+.plan li b{font-variant-numeric:tabular-nums}
+.plan li.jetzt{background:#fff4cc;border-radius:10px;padding-left:6px}
+.plan li.vorbei{color:var(--grau)}
+.heim{border:3px solid var(--see)}
+.uhr{font-size:30px;font-weight:800}
+
+/* Dialog */
+#dialog{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#dialog .fenster{background:var(--papier);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;
+padding:18px 14px calc(18px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+#dialog .fenster h3{margin-top:0}
+.hinweis{background:#fff4cc;border-radius:12px;padding:10px 12px;font-size:15px}
+.fehler{background:#fde2e4;border-radius:12px;padding:10px 12px;font-size:15px}
+
+/* Start */
+.start{max-width:520px;margin:0 auto;padding:24px 14px}
+.start .logo{font-size:64px;text-align:center}
+.start h1{text-align:center;margin:6px 0 4px;font-size:28px}
+.start p{text-align:center}
+
+/* Zeitung: Regeln stehen in zeitung.js (ZEITUNG_CSS), damit die verschickte Datei genauso aussieht */
+
+@media print{
+  @page{margin:12mm}
+  body{padding:0;background:#fff}
+  body>*:not(#druck){display:none!important}
+  #druck{display:block!important}
+  .zeitung{border:0;padding:0}
+  .zeitung h4,.zeitung figure,.zeitung blockquote,.zeitung table{break-inside:avoid}
+}
