@@ -7,6 +7,7 @@ import { esc } from "./hilfe.js";
 export const ANLAESSE = {
   halloween: { emoji: "🎃", name: "Halloween", titel: "Halloween-Party", look: "halloween" },
   geburtstag: { emoji: "🎂", name: "Geburtstag", titel: "Geburtstagsparty", look: "geburtstag" },
+  silvester: { emoji: "🎆", name: "Silvester", titel: "Silvesterparty", look: "edel" },
   frei: { emoji: "✨", name: "Eigener Anlass", titel: "", look: "edel" },
 };
 export const LOOKS = {

@@ -29,6 +29,7 @@ import * as SL from "./spielleitung.js";
 import * as R from "./brett_minis.js";
 import * as ER from "./erklaer.js";   // Erklaer-Einblendung nach "Los geht's" (Restpaket 3a)
 import { einsetzenWeich } from "./weich.js";   // Spielseiten: nur Geaendertes austauschen (Schritt 4b, weiche Animationen)
+import * as TV from "./tv.js";       // Bedienung per Fernbedienung in der Fernseher-App (?tv=1, 30.12.2026)
 import * as WAND from "./wand.js";   // Wand-Geraet haelt den Raum (Adresse #tv, Nico 13.11.2026)
 import * as FG from "./fragen_gedaechtnis.js";   // Quizfragen ohne Wiederholung ueber Abende - Knopf "Fragen wieder von vorn"
 
@@ -196,7 +197,7 @@ function startBild() {
   const m = location.hash.match(/^#r=([a-z0-9]{12,32})(&beamer)?$/);
   if (m && m[2]) return B.start(m[1], app);   // Beamer: kein Spieler, zeigt nur (beamer.js)
   // Wand-Geraet haelt den Raum: grosse Ansicht vorn, Raumhalter im unsichtbaren Rahmen dahinter (wand.js)
-  if (location.hash === "#tv") return WAND.seite(app, (c) => B.start(c, app));
+  if (location.hash === "#tv") { TV.starten(); return WAND.seite(app, (c) => B.start(c, app)); }
   if (m) return raumLink(m[1]);
   // Raumhalter im Rahmen der Wand-Seite: oeffnet den Raum ohne Zutun (den Code hat die Wand-Seite schon geprueft)
   if (HALTER) {

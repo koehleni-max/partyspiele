@@ -54,6 +54,7 @@ function zeigen() {
           <input id="wand-code" type="password" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="Code der Spielleitung">
         </label>
         <div class="wand-anlaesse">
+          <button class="wand-gross a-silvester" data-wand-auf="silvester">🎆 Silvester</button>
           <button class="wand-gross a-geburtstag" data-wand-auf="geburtstag">🎂 Geburtstag</button>
           <button class="wand-gross a-halloween" data-wand-auf="halloween">🎃 Halloween</button>
         </div>

@@ -62,6 +62,17 @@ export function start(c) {
 // Hauptmenue am Beamer: "Steuern" oeffnet das Pult darueber, ein gestartetes Partybrett macht es zu (das Menue uebernimmt)
 export const aufmachen = () => { if (!offen && el) auf(); };
 export const zumachen = () => { if (offen) zu(); };
+// Fernseher-App (tv.js): Spiel starten bzw. einen Reiter aufschlagen. -> false, solange das Pult noch nicht freigeschaltet ist
+export const istOffen = () => offen;
+export const frei = () => !!ctx && istAdmin();
+export function zeigen(r) { if (!frei()) return false; reiter = r; if (offen) zeichnen(); else auf(); return true; }
+export function spielStarten(id) {
+  if (!frei() || !spiel(id)) return false;
+  const da = P.liste(ctx.raum()).some((p) => p.spiel === id);   // laeuft oder sammelt schon: nicht doppelt oeffnen
+  if (!da) senden({ typ: "_alle", wert: id });
+  if (id === "brett") { zu(); return true; }
+  return zeigen("laufend");
+}
 
 const istAdmin = () => { const r = ctx && ctx.raum(); return !!(r && K.istAdmin(r, ctx.id)); };
 
