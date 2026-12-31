@@ -74,6 +74,7 @@ body.nacht .pfad{font-size:20px}body.nacht .danach{display:none}   /* die Namen 
 .neben{display:flex;flex:none;margin-top:4px;gap:4px}
 .neben .k{flex:1 1 auto;min-width:0;padding:6px 8px;font-size:17px;background:none;border-color:transparent;color:var(--schrift)}
 .danach{font-size:15px;color:var(--leise);line-height:1.2;padding:0 0 4px;flex:none}
+.lies.mehr{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),#0003);mask-image:linear-gradient(#000 calc(100% - 64px),#0003)}
 .zu .lies,.zu .neben,.zu .danach{display:none}
 .zu .titelzeile{margin-bottom:4px}
 

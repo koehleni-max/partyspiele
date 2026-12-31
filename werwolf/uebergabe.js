@@ -157,13 +157,15 @@ function halten(b, dauer, fertig, los){
 
 /* ---------- Bausteine ---------- */
 function knopf(text, f, klasse){ const b = el("button", "ug-knopf " + (klasse || ""), el("span", "", text)); b.addEventListener("click", f); return b; }
+/* In einer Geschichte heißt die Rolle anders als die Karte auf dem Tisch: Beides muss dastehen */
+const echt = k => k && k.echt ? el("p", "ug-echt", "Karte: " + k.echt) : null;
 const titel = (t, max) => t ? gross(t, max || 38, 20, "ug-titel") : null;
 const satz = t => t ? el("p", "ug-satz", t) : null;
 
 function karteBild(k){
   const r = el("div", "ug-karte");
   const ohne = () => { r.classList.add("ug-ohnebild"); r.replaceChildren(el("b", "", (k.name || "?").slice(0, 1))); };
-  if (k.bild){ const i = el("img"); i.alt = ""; i.draggable = false; i.onerror = ohne; i.src = k.bild; r.append(i); } else ohne();
+  if (k.bild){ const i = el("img"); i.alt = ""; i.draggable = false; i.onerror = () => { if (k.ersatz && i.dataset.zweit !== "1"){ i.dataset.zweit = "1"; i.src = k.ersatz; } else ohne(); }; i.src = k.bild; r.append(i); } else ohne();
   return r;
 }
 
@@ -236,7 +238,7 @@ function halteKarte(l, name, holeKarte, weiterText, oben){
     let ab = 0;
     halten(griff, 0, () => {
       const k = holeKarte() || {name:"Keine Karte"}; ab = performance.now();
-      feld.replaceChildren(karteBild(k), el("div", "ug-rolle", gross(k.name, 52, 26, "ug-wer"), satz(k.kurz))); passt(feld);
+      feld.replaceChildren(karteBild(k), el("div", "ug-rolle", gross(k.name, k.echt ? 40 : 52, 26, "ug-wer"), echt(k), satz(k.kurz))); passt(feld);
     }, () => { rueck(); if (performance.now() - ab > 500){ weiter.classList.remove("ug-unsichtbar"); griff.firstChild.textContent = "Noch mal halten"; } });
     l.beimVerdecken = () => griff.loslassen();
     rueck(); setTimeout(() => passt(s), 0);
@@ -279,7 +281,7 @@ ANSICHT.seherin = async (l, d) => {
       const k = (typeof d.karte === "function" ? d.karte(p.id) : (d.karten || {})[p.id]) || {name:"Keine Karte eingetragen"};
       const uhr = setTimeout(() => antwort("zu"), 20000), ende = w => { clearTimeout(uhr); antwort(w); };   // liegt sie zu lange offen, deckt sie sich selbst zu
       l.beimVerdecken = () => ende("zu");
-      return { kopf:[gross(p.name, 44, 22, "ug-titel"), el("p", "ug-satz", "hat diese Karte:")], mitte:el("div", "ug-buehne", karteBild(k), el("div", "ug-rolle", gross(k.name, 56, 26, "ug-wer"), satz(k.kurz))), fuss:knopf("Verdecken, fertig", () => ende("fertig"), "ug-ja") };
+      return { kopf:[gross(p.name, 44, 22, "ug-titel"), el("p", "ug-satz", "hat diese Karte:")], mitte:el("div", "ug-buehne", karteBild(k), el("div", "ug-rolle", gross(k.name, k.echt ? 40 : 56, 26, "ug-wer"), echt(k), satz(k.kurz))), fuss:knopf("Verdecken, fertig", () => ende("fertig"), "ug-ja") };
     });
     if (ruf === "fertig") return { ids:[p.id] };
     zeigen = ruf === "auf";
@@ -292,9 +294,10 @@ ANSICHT.hexe = async (l, d) => {
   for (;;){
     const ruf = await l.ansicht("ug-hexe", antwort => {
       const trank = (art, text, voll, kann, wer) => {
+        const eigen = d.traenke && d.traenke[art];            // die Geschichte gibt den Tränken eigene Namen
         const b = el("button", "ug-trank" + (wer ? " ug-an" : "") + (kann ? "" : " ug-aus")), i = el("img");
         i.alt = ""; i.draggable = false; i.src = "bild/trank-" + art + (voll ? "" : "-leer") + ".webp"; i.onerror = () => i.remove();
-        b.append(i, el("b", "", text), wer ? gross(wer.name, 22, 14, "ug-trank-wer") : el("small", "", !voll ? "Trank ist leer" : kann ? "einmal im Spiel" : "geht jetzt nicht"));
+        b.append(i, el("b", "", text), wer ? gross(wer.name, 22, 14, "ug-trank-wer") : el("small", "", !voll ? "Trank ist leer" : kann ? eigen && eigen.name ? "mit: " + eigen.name : "einmal im Spiel" : "geht jetzt nicht"));
         b.disabled = !kann; b.addEventListener("click", () => antwort(art)); return b;
       };
       const einer = d.beide === false, kannH = !!d.heilen && (!bekannt || !!opfer) && !(einer && gift), kannG = !!d.gift && !(einer && heilen);

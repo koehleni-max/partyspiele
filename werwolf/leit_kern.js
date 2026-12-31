@@ -17,7 +17,8 @@
     ansagen: false,           // gerufene Rolle am Fernseher nennen
     uhr: 300,                 // Sekunden für das erste Gespräch, danach kürzer; 0 = ohne Uhr
     verteilen: "karten",      // karten = echte Karten austeilen | handy = Handy verteilt
-    berufe: false             // Gebäude und Berufe (Die Gemeinde)
+    berufe: false,            // Gebäude und Berufe (Die Gemeinde)
+    schicksal: "geschichte"   // Schicksalswürfel: geschichte = nur bei Geschichten | true = immer | false = nie
   };
 
   /* ---------- Kleinkram ---------- */
@@ -36,6 +37,20 @@
     const k = Array.isArray(alle) ? alle.find((x) => x.id === rolle) : alle[rolle];
     return k || (WW.ROLLEN && WW.ROLLEN[rolle]) || { id: rolle, name: String(rolle), ein: String(rolle), team: "dorf", bild: null, wach: null };
   }
+  // geschichte.js kleidet Texte und Befehle ein. Fehlt die Datei oder läuft keine Geschichte, bleibt alles Wort für Wort klassisch.
+  // Ein Fehler in einer Geschichte darf das Spiel nie anhalten: Dann geht es an dieser Stelle klassisch weiter.
+  const huelle = {};
+  function GE() {
+    const k = (WW.GESCHICHTE || {}).kern;
+    if (!k) return null;
+    if (huelle.von !== k) {
+      huelle.von = k; huelle.ge = {};
+      const sonst = { kleide: (z, s) => s, stand: (z, o) => o, oeffne: (z, o) => o, befehle: (alt, neu, a, l) => l, extra: () => null, pflege: () => null };
+      Object.keys(k).forEach((n) => { huelle.ge[n] = function (...w) { try { return k[n](...w); } catch (e) { if (typeof console !== "undefined") console.warn("Geschichte (" + n + "): " + e.message); return sonst[n] ? sonst[n](...w) : false; } }; });
+    }
+    return huelle.ge;
+  }
+  const erzaehlt = (z) => !!(z && z.geschichte && GE());
   const KENN = { weisser: "weisserwolf", depp: "dorfnarr", floete: "floetenspieler", baer: "baerenfuehrer" };
   const ist = (rolle, was) => rolle != null && rolle === (KENN[was] || was);
   const mitRolle = (z, was) => z.leute.filter((p) => ist(p.rolle, was));
@@ -84,11 +99,14 @@
       morgenOffen: false, traenke: { heil: true, gift: true }, letzterSchutz: [], falle: null, fallenWeg: [], weiter: null, sieger: null, verbraucht: {}, hinweise: [], verlauf: []
     });
     z.leute = z.leute.map((p) => neuePerson(p.id, p.name));
+    z.geschichte = null; z.schicksal = [];
   }
   function neu(opt) {
     opt = opt || {};
     const z = { fassung: 1, saat: Math.floor((opt.zufall || Math.random)() * 4294967296), partie: 1, leute: [], karten: null, optionen: Object.assign({}, VORGABE, opt.optionen) };
     leeren(z);
+    const frueher = GE() && WW.GESCHICHTE.erinnern();      // was heute Abend auf diesem Handy schon erzählt wurde
+    if (frueher) z.abend = frueher;
     setzeLeute(z, opt.leute || opt.namen || []);
     if (opt.karten) z.karten = putze(opt.karten);
     return z;
@@ -284,6 +302,7 @@
       case "urteil": return { art: "urteil", id: l[0] || null };
       case "tote": return { art: "tote", tote: l.map((id) => ({ id })) };
       case "sieger": return { art: "ende", sieger: e.team || null };
+      case "geschichte": return { art: "geschichte", id: e.id || null };
       case "verteilen": return (e.offen || []).length ? null : { art: "erledigt", schritt: "zeigen" };
       default: return { art: "wahl", rolle, ziele: l };
     }
@@ -547,6 +566,15 @@
       z.getan.austeilen = true;
     },
     option(z, a) { if (z.optionen[a.name] === a.wert) return false; z.optionen[a.name] = a.wert; },
+    geschichte(z, a) {
+      if (!GE() || (a.id && z.phase !== "einrichten")) return false;
+      const war = !!z.getan.geschichte;
+      return GE().waehle(z, a.id || null) || !war;
+    },
+    wuerfeln(z, a) { return !!GE() && z.phase === "einrichten" && GE().wuerfeln(z, a.topf); },
+    person(z, a) { return !!GE() && GE().person(z, a.p, a.id); },
+    intro(z, a) { return erzaehlt(z) && z.phase === "einrichten" && GE().blaettern(z, a.nr); },
+    schicksal(z) { return !!GE() && GE().schicksal(z); },
     erledigt(z, a) { if (z.getan[a.schritt]) return false; z.getan[a.schritt] = true; },
 
     // Ein anderes Handy übernimmt ein laufendes Spiel: Wer lebt, weiß der Fernseher, die Rollen stehen schon wieder da. Weiter geht es am Tag, mit abend:true vor der nächsten Nacht.
@@ -710,6 +738,7 @@
     const n = kopie(z);
     if (AKTION[a.art](n, a) === false) return z;
     putzeOffen(n);
+    if (GE()) GE().pflege(z, n);
     return n;
   }
 
@@ -821,12 +850,18 @@
   }
 
   function schritt(z) {
+    const s = grundschritt(z);
+    return GE() ? GE().kleide(z, Object.assign({}, s)) || s : s;
+  }
+  function grundschritt(z) {
     const W = (s) => ({ art: "ueberspringen", schritt: s });
     if (z.phase === "ende") return { id: "ende", titel: z.sieger.text, sag: "Dreht alle eure Karten um. Was für eine Runde!", aktion: { art: "nochmal" }, knopf: "Noch eine Runde", wieso: "Alle Rollen stehen jetzt am Fernseher. Für die nächste Runde bleiben Namen und Karten erhalten." };
     if (z.phase === "einrichten") {
       const n = z.leute.length, h = pruefung(z).join(" ") || null, echt = z.optionen.verteilen !== "handy";
       const komplett = n > 0 && z.leute.every((p) => p.rolle);
       if (n < 4 && !z.getan.namen || (!z.getan.namen && !z.karten && !z.leute.some((p) => p.rolle)) || !n) return { id: "namen", titel: "Wer spielt mit?", sag: null, oeffne: { art: "namen", daten: {} }, knopf: n ? "Namen ändern" : "Namen eintragen", weg: n >= 4 ? W("namen") : null, weg_knopf: "Alle da", wieso: "Du leitest und spielst nicht mit. Trag alle anderen in Sitzreihenfolge ein, tippen oder einsprechen." };
+      const was = GE() && GE().extra(z, "wahl");
+      if (was) return was;
       if (!z.karten && !z.getan.karten && !komplett) return { id: "karten", titel: "Welche Karten liegen im Spiel?", sag: null, oeffne: { art: "karten", daten: { anzahl: n, vorschlag: vorschlag(n) } }, knopf: "Karten wählen", weg: W("karten"), wieso: "Für " + n + " Leute gibt es einen fertigen Vorschlag. So viele Karten wie Leute, nicht mehr." };
       if (!z.getan.austeilen && !komplett) return echt
         ? { id: "austeilen", titel: "Karten austeilen", sag: "Jeder bekommt eine Karte. Seht sie euch heimlich an und legt sie verdeckt vor euch hin.", aktion: { art: "erledigt", schritt: "austeilen" }, knopf: "Ausgeteilt", hinweis: [h, stapelText(z), z.karten && z.karten.dieb ? (karte("dieb").wann || {}).vorher : null], wieso: "Mische nur die gewählten Karten und gib jeder Person eine. Zeigen ist verboten, Lügen ist erlaubt." }
@@ -834,6 +869,8 @@
       if (!echt && komplett && !z.getan.zeigen) return { id: "zeigen", titel: "Jeder sieht seine Rolle", sag: "Gebt das Handy reihum. Nur ansehen, wenn dein Name dasteht.", oeffne: { art: "verteilen", daten: { leute: kurz(z.leute) } }, knopf: "Handy herumgeben", weg: W("zeigen"), wieso: "Jede Person hält kurz auf ihren Namen, sieht die Rolle und gibt weiter." };
       if (!komplett && !z.getan.rollen) return { id: "rollen", titel: "Rollen eintragen", sag: "Haltet mir kurz eure Karte hin, wenn ich vorbeikomme. Nur mir.", oeffne: { art: "rollen", daten: { offen: ids(z.leute.filter((p) => !p.rolle)) } }, knopf: "Rollen eintragen", weg: W("rollen"), hinweis: h, wieso: "Nur dein Handy kennt die Rollen. Am Fernseher steht nichts, bis du aufdeckst." };
       if (!z.getan.regeln) return { id: "regeln", titel: "Kurz erklären", sag: "Unter uns sind Werwölfe. Nachts holen sie jemanden, am Tag stimmen wir ab, wen wir verdächtigen. Lügen ist erlaubt, Karten zeigen nicht. Wer tot ist, schweigt.", aktion: { art: "erledigt", schritt: "regeln" }, knopf: "Alles klar", weg: W("regeln"), hinweis: [h].concat(wannTexte(z, "vorher").filter((t) => t !== (karte("dieb").wann || {}).vorher)), wieso: "Mehr müssen Neue nicht wissen, der Rest ergibt sich beim Spielen." };
+      const vor = GE() && GE().extra(z, "vorspiel");
+      if (vor) return vor;
       if (imSpiel(z, "engel")) return { id: "vortag", titel: "Ein Tag vor der ersten Nacht", sag: "Das Dorf versammelt sich. Schon heute wird abgestimmt.", aktion: { art: "tag" }, knopf: "Tag beginnt", hinweis: h, wieso: "Mit dem Engel beginnt das Spiel mit einem Tag. Stirbt er gleich als Erster, gewinnt er allein." };
       return { id: "nacht", titel: "Die erste Nacht beginnt", sag: augen(z), aktion: { art: "nacht" }, knopf: "Nacht beginnt", hinweis: h || (null), wieso: "Warte, bis wirklich niemand mehr guckt. Der Fernseher wird dunkel und verrät nichts." };
     }
@@ -851,7 +888,7 @@
     }
     if (z.offen.length && z.offen[0].art !== "nachfolge") return offenschritt(z);
     const s = sieger(z);
-    if (s && z.weiter !== marke(z, s)) return { id: "sieg", titel: s.text, sag: s.text + "!", aktion: { art: "ende" }, knopf: "Finale zeigen", weg: lebende(z).length ? { art: "weiter" } : null, weg_knopf: "Weiterspielen",
+    if (s && z.weiter !== marke(z, s)) return { id: "sieg", team: s.team, titel: s.text, sag: s.text + "!", aktion: { art: "ende" }, knopf: "Finale zeigen", weg: lebende(z).length ? { art: "weiter" } : null, weg_knopf: "Weiterspielen",
       wieso: s.frage && s.team === "wolf" ? "Es sind so viele Werwölfe wie andere übrig. Das Dorf kann nicht mehr gewinnen." : s.team === "dorf" ? "Kein Werwolf lebt mehr." : "Das Spiel ist entschieden. Der Fernseher deckt alle Karten auf." };
     if (!s && lebende(z).length <= 2 && lebende(z).some((p) => !p.rolle) && z.weiter !== "offen:" + ids(lebende(z)).join(",")) return { id: "sieg_offen", titel: "Wer hat gewonnen?", sag: "Nur noch " + und(lebende(z).map((p) => p.name)) + (lebende(z).length === 1 ? " ist" : " sind") + " übrig. Dreht eure Karten um!", oeffne: { art: "sieger", daten: { auswahl: ["dorf", "wolf", "liebe", "niemand"].map((t) => ({ team: t, text: SIEG[t] })) } }, knopf: "Sieger wählen", weg: { art: "weiter" }, weg_knopf: "Weiterspielen", wieso: "Nicht alle Rollen sind eingetragen, darum entscheidest du." };
     if (z.offen.length) return offenschritt(z);
@@ -862,7 +899,9 @@
     const stumm = lebende(z).filter((p) => p.marken.stimmlos || p.marken.ohneStimme === z.nacht).map((p) => p.name);
     const hs = h.concat(stumm.length ? "Ohne Stimme: " + und(stumm) + "." : null, lebende(z).filter((p) => p.marken.markiert).map((p) => p.name + " hat schon zwei Stimmen gegen sich (Rabe)."), z.optionen.berufe ? lebende(z).filter((p) => p.beruf).map((p) => p.name + ", " + beruf(p.beruf).name + ": " + (beruf(p.beruf).kurz || "")) : []);
     const ab = hs.concat(wannTexte(z, "abstimmung").filter((t) => t !== (karte("rabe").wann || {}).abstimmung));
-    if (!z.getan.diskussion && !z.getan.urteil && !z.getan.abstimmen) return { id: "diskussion", titel: "Das Dorf diskutiert", sag: "Wer ist ein Werwolf? Redet, verdächtigt, verteidigt euch!", aktion: { art: "diskussion", sekunden: gespraechszeit(z) }, knopf: gespraechszeit(z) ? "Gespräch starten" : "Tag beginnt", weg: W("diskussion"), hinweis: hs, wieso: "Lass alle zu Wort kommen und bleib neutral. Drück weiter, sobald die Meinungen stehen." };
+    const redet = !z.getan.diskussion && !z.getan.urteil && !z.getan.abstimmen, los = GE() && (redet || z.getan.urteil) && GE().extra(z, redet ? "tag" : "nacht");
+    if (los) return los;
+    if (redet) return { id: "diskussion", titel: "Das Dorf diskutiert", sag: "Wer ist ein Werwolf? Redet, verdächtigt, verteidigt euch!", aktion: { art: "diskussion", sekunden: gespraechszeit(z) }, knopf: gespraechszeit(z) ? "Gespräch starten" : "Tag beginnt", weg: W("diskussion"), hinweis: hs, wieso: "Lass alle zu Wort kommen und bleib neutral. Drück weiter, sobald die Meinungen stehen." };
     if (!z.getan.abstimmen && !z.getan.urteil) return { id: "abstimmen", titel: "Abstimmen", sag: "Genug geredet! Ich zähle bis drei, dann zeigen alle gleichzeitig auf eine Person.", aktion: { art: "zaehlen" }, knopf: "3, 2, 1 ...", weg: W("abstimmen"), hinweis: ab, wieso: "Alle zeigen gleichzeitig, damit sich niemand anhängt. Tote stimmen nicht mit." };
     if (!z.getan.urteil) return { id: "urteil", titel: "Wen trifft es?", sag: "Die Finger bleiben oben. Wer hat die meisten Stimmen?", oeffne: { art: "urteil", daten: { leute: kurz(lebende(z)), titel: "Das Urteil", satz: "Wer hat die meisten Stimmen?", keiner: "Niemand", frage: "{name} muss gehen?", ja: "Ja" } }, knopf: "Meiste Stimmen hat ...", weg: { art: "urteil", id: null }, weg_knopf: "Niemand",
       hinweis: ab,
@@ -883,9 +922,10 @@
     return n === z ? tun(z, s.weg || W0(s.id)) : n;
   }
   const W0 = (id) => ({ art: "ueberspringen", schritt: id });
-  const LEER = { id: "", titel: "", sag: null, wieso: "", knopf: "Weiter", aktion: null, oeffne: null, anpassen: null, weg: null, weg_knopf: "Überspringen", hinweis: null, geheim: null, wer: [], schein: false, rundgang: null, nachgang: false, warten: 0, fehlt: null, nachholen: null };
+  const LEER = { id: "", titel: "", sag: null, wieso: "", knopf: "Weiter", aktion: null, oeffne: null, anpassen: null, weg: null, weg_knopf: "Überspringen", hinweis: null, geheim: null, wer: [], schein: false, rundgang: null, nachgang: false, warten: 0, fehlt: null, nachholen: null, echt: null, bild: null, erzaehlen: null };
   function naechstes(z) {
     const s = Object.assign({}, LEER, schritt(z));
+    delete s.team;
     // Mit § beginnt, was tagsüber nicht offen auf dem Handy stehen darf. Das Pult zeigt es nur, solange der Sichtschutz offen ist.
     const alle = liste(s.hinweis).filter(Boolean);
     s.geheim = alle.filter((t) => t[0] === "§").map((t) => t.slice(1)).filter(Boolean).join(" ") || null;
@@ -903,6 +943,7 @@
       if (/^jaeger-/.test(jetzt.id) && !person(z, jetzt.id.slice(7)).aufgedeckt) continue;
       if (jetzt.id === "ende") s.danach.push({ id: "ende", titel: "Noch eine Runde" });
       else if (jetzt.id === "tote") s.danach.push({ id: "tote", titel: "Wer fehlt am Morgen?" });
+      else if (/^intro-[1-9]/.test(jetzt.id)) continue;
       else if (!/^(zu|tat)-/.test(jetzt.id) && !(z.phase === "nacht" && /^(aufdecken|jaeger|nachfolge)-/.test(jetzt.id))) s.danach.push({ id: jetzt.id, titel: jetzt.titel });
     }
     return s;
@@ -911,19 +952,33 @@
   const beruf = (id) => (WW.AEMTER || {})[id] || { name: String(id) };
 
   /* ---------- Was der Fernseher erfahren darf ---------- */
-  const zurSchau = (rolle) => { const k = karte(rolle); return { id: k.id, name: k.name, team: k.team, bild: k.bild || null, ein: k.ein || k.name }; };
+  const zurSchau = (rolle, z, wer) => {
+    const k = karte(rolle), o = { id: k.id, name: k.name, team: k.team, bild: k.bild || null, ein: k.ein || k.name }, g = erzaehlt(z) && WW.GESCHICHTE.rolle(z, rolle, wer);
+    return g && g.echt ? Object.assign(o, { name: g.name, ein: g.ein, kurz: g.kurz, bild: g.bild, klein: g.klein, ersatz: g.ersatz, echt: g.echt, tat: g.tat, geschichte: g.geschichte }) : o;
+  };
+  // Für das Pult: karte(rolle) bleibt klassisch, karte(rolle, z, wer) trägt die Kleidung der laufenden Geschichte.
+  function karteFuer(rolle, z, wer) {
+    const k = karte(rolle), g = k && erzaehlt(z) && WW.GESCHICHTE.rolle(z, rolle, typeof wer === "string" ? wer : null);
+    return g && g.echt ? Object.assign({}, k, { name: g.name, ein: g.ein, mehrzahl: g.mehrzahl, kurz: g.kurz, tat: g.tat, bild: g.bild, klein: g.klein, ersatz: g.ersatz, echt: g.echt, geschichte: g.geschichte }) : k;
+  }
+  function listeFuer(z) {
+    const l = nachtliste(z);
+    if (erzaehlt(z)) l.forEach((e) => { const g = WW.GESCHICHTE.rolle(z, e.rolle); if (g.echt) Object.assign(e, { name: e.rolle === "wolf" ? g.mehrzahl : g.name, echt: g.echt, bild: g.bild, ersatz: g.ersatz }); });
+    return l;
+  }
+  const oeffnenFuer = (z, rolle) => { const o = oeffnen(z, rolle); return erzaehlt(z) ? GE().oeffne(z, o) : o; };
   function fuerFernseher(z) {
     const o = {
       phase: z.phase, nacht: z.nacht, tag: z.tag,
       leute: z.leute.map((p) => {
         const r = { id: p.id, name: p.name, lebt: p.lebt, aufgedeckt: !!(p.aufgedeckt && p.gezeigt), hauptmann: !!p.marken.hauptmann };
-        if (r.aufgedeckt) r.karte = zurSchau(p.gezeigt);   // nie p.rolle: Wer danach heimlich tauscht, bliebe sonst nicht geheim
+        if (r.aufgedeckt) r.karte = zurSchau(p.gezeigt, z, p.id);   // nie p.rolle: Wer danach heimlich tauscht, bliebe sonst nicht geheim
         if (z.optionen.berufe && p.beruf) r.beruf = beruf(p.beruf).name;
         return r;
       })
     };
     if (z.phase === "ende" && z.sieger) o.sieger = { team: z.sieger.team, text: z.sieger.text };
-    return o;
+    return GE() ? GE().stand(z, o) : o;
   }
   function befehle(alt, neu, a) {
     const l = [];
@@ -961,12 +1016,13 @@
         break;
       }
       case "erwischt": l.push({ was: "erwischt", name: n(a.id), strafe: a.strafe || null }); tote.filter((p) => p.id !== a.id).forEach((p) => tod(p)); break;
-      case "aufdecken": l.push({ was: "aufdecken", id: a.id, name: n(a.id), karte: zurSchau(person(neu, a.id).rolle) }); break;
-      case "ende": l.push({ was: "ende", sieger: neu.sieger.team, text: neu.sieger.text, leute: neu.leute.map((p) => ({ id: p.id, name: p.name, karte: p.rolle ? zurSchau(p.rolle) : null, lebt: p.lebt, gewonnen: neu.sieger.wer.includes(p.id) })) }); break;
+      case "aufdecken": l.push({ was: "aufdecken", id: a.id, name: n(a.id), karte: zurSchau(person(neu, a.id).rolle, neu, a.id) }); break;
+      case "ende": l.push({ was: "ende", sieger: neu.sieger.team, text: neu.sieger.text, leute: neu.leute.map((p) => ({ id: p.id, name: p.name, karte: p.rolle ? zurSchau(p.rolle, neu, p.id) : null, lebt: p.lebt, gewonnen: neu.sieger.wer.includes(p.id) })) }); break;
       case "nochmal": l.push({ was: "weg" }); break;
       case "einsteigen": l.push({ was: "szene", id: a.abend ? "daemmerung" : "tag", nr: neu.tag }); break;   // die Toten sind längst bekannt: keine Ansagen
       default: tote.forEach((p) => tod(p));
     }
+    if (GE()) GE().befehle(alt, neu, a, l);
     const nachher = fuerFernseher(neu);
     if (JSON.stringify(fuerFernseher(alt)) !== JSON.stringify(nachher)) l.push(Object.assign({ was: "stand" }, nachher));
     return l;
@@ -981,6 +1037,6 @@
     } catch (e) { return null; }
   }
 
-  WW.LEIT = { VORGABE, fallenname, neu, tun, naechstes, nachtliste, ohneWahl, oeffnen, ergebnis, waehlbar, rundgang, morgen, sieger, pruefung, rest, istWolf, karte, befehle, fuerFernseher, laden };
+  WW.LEIT = { VORGABE, fallenname, neu, tun, naechstes, nachtliste: listeFuer, ohneWahl, oeffnen: oeffnenFuer, ergebnis, waehlbar, rundgang, morgen, sieger, pruefung, rest, istWolf, karte: karteFuer, befehle, fuerFernseher, laden };
   if (typeof module !== "undefined" && module.exports) module.exports = WW;
 })();

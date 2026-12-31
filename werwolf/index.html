@@ -8,20 +8,24 @@
 <meta name="format-detection" content="telephone=no">
 <title>Werwolf: Spielleitung</title>
 <link rel="icon" type="image/webp" href="bild/siegel-wolf.webp">
-<link rel="stylesheet" href="schrift.css">
-<link rel="stylesheet" href="leitung.css">
-<link rel="stylesheet" href="uebergabe.css">
+<link rel="stylesheet" href="schrift.css?v=3">
+<link rel="stylesheet" href="leitung.css?v=3">
+<link rel="stylesheet" href="uebergabe.css?v=3">
+<link rel="stylesheet" href="erzaehlen.css?v=3">
 </head>
 <body>
 <main id="pult" aria-live="off"></main>
 <div id="blatt" hidden></div>
 <div id="hinweis" role="status"></div>
 <noscript>Diese Seite braucht JavaScript.</noscript>
-<script src="rollen_alle.js"></script>
-<script src="leit_kern.js"></script>
-<script src="funk.js"></script>
-<script src="uebergabe.js"></script>
-<script src="namen.js"></script>
-<script src="pult.js"></script>
+<script>
+/* Fassung: Alle Dateien gehören zusammen. Handys mit einer älteren Ablage leeren sie zuerst, sonst mischten sich bei schwachem Netz alte und neue Dateien. Mit jeder neuen Fassung hier und in sw.js hochzählen. */
+(function () {
+  var F = "3", L = "rollen_alle klangliste geschichten/klasse65a geschichten/baumarkt geschichten/raumstation geschichten/campingplatz geschichten/seniorenheim geschichten/kreuzfahrt geschichten/wellness geschichten/silvester geschichten/bilder geschichte leit_kern funk uebergabe namen erzaehlen pult".split(" ");
+  function laden() { if (laden.war) return; laden.war = true; L.forEach(function (n) { var s = document.createElement("script"); s.src = n + ".js?v=" + F; s.async = false; document.body.appendChild(s); }); }
+  setTimeout(laden, 1500);
+  try { caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf("ww-pult-") === 0 && x !== "ww-pult-" + F; }).map(function (x) { return caches.delete(x); })); }).then(laden, laden); } catch (e) { laden(); }
+})();
+</script>
 </body>
 </html>
