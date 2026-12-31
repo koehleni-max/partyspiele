@@ -29,6 +29,7 @@ import * as SL from "./spielleitung.js";
 import * as R from "./brett_minis.js";
 import * as ER from "./erklaer.js";   // Erklaer-Einblendung nach "Los geht's" (Restpaket 3a)
 import { einsetzenWeich } from "./weich.js";   // Spielseiten: nur Geaendertes austauschen (Schritt 4b, weiche Animationen)
+import * as WWR from "./ww_regie.js";   // Werwolf mit Spielleiter am Fernseher: eigene Karte und Abstimmung am Handy (31.12.2026)
 import * as TV from "./tv.js";       // Bedienung per Fernbedienung in der Fernseher-App (?tv=1, 30.12.2026)
 import * as WAND from "./wand.js";   // Wand-Geraet haelt den Raum (Adresse #tv, Nico 13.11.2026)
 import * as FG from "./fragen_gedaechtnis.js";   // Quizfragen ohne Wiederholung ueber Abende - Knopf "Fragen wieder von vorn"
@@ -505,6 +506,7 @@ function gastgeberStart() {
   netz.beobachten("stand/live", DU.liveEmpfangen);   // Duelle: Fortschritt der Duellanten (Gaeste lesen ihn mit "stand")
   netz.anwesend(meineId, meinName);
   pulsStarten();
+  if (!HALTER) WWR.handy(netz, meineId);
   wacheStarten();
   rettungLaden();
   rueckLaden();
@@ -1376,6 +1378,7 @@ async function gastBeitreten() {
   netz.beiPostfach = () => netzAnzeige(netz.verbunden);
   netz.anwesend(meineId, meinName);
   pulsStarten();
+  WWR.handy(netz, meineId);
   stvLaden();
   padsLaden(false);
   if (netz.verbunden) halloSenden();

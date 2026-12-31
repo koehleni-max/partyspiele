@@ -272,6 +272,12 @@ export const werwolf = {
     const zufaellig = (liste) => (liste.length ? liste[zufall(liste.length)] : null);
     s.botWissen = s.botWissen || {};
     const wissen = (s.botWissen[i] = s.botWissen[i] || {});
+    // Platz 1 stellt die Rollen ein; sitzt dort ein Computer (Mensch ist raus), nimmt er die Vorgabe - sonst ginge es nie los
+    if (s.phase === "einstellen") {
+      if (i !== 0) return null;
+      const z = rollenZahlen(s), zuviel = Object.values(z).reduce((x, y) => x + y, 0) > s.anzahl;
+      return zuviel ? { typ: "minus", r: Object.keys(z).filter((r) => z[r] > (r === "wolf" ? 1 : 0)).pop() } : { typ: "verteilen" };
+    }
     if (s.phase === "rollen") return s.bereit[i] ? null : { typ: "bereit" };
     if (!s.rolle || !lebt(s, i) && !(s.jaegerOffen === i)) return null;
     if (s.phase === "nacht") {

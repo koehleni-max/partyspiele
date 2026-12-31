@@ -380,7 +380,8 @@ export const quiz = {
   id: "quiz", name: "Quizshow", emoji: "🧠", kurz: "Frage am Beamer, Antwort am Handy – schnell und richtig gibt Punkte", farben: ["#0984e3", "#2d1e8a"],
   zeit: QUIZ_ZEIT,
   start: (namen, raum) => { const s = { nr: 0, punkte: namen.map(() => 0), paket: "allgemein" }; quizZiehen(s, raum); return s; },
-  botPause: () => 4500,
+  // viele Computer: schneller hintereinander, damit alle vor Ablauf der Zeit antworten (ab dem fuenften kam sonst keiner mehr dran)
+  botPause: (s) => Math.min(4500, (QUIZ_ZEIT * 750) / (s.anzahl || 1)),
   // Gesamtwertung: je Frage, wer am schnellsten richtig lag
   ergebnis(s) {
     if (s.phase !== "aufloesung") return null;

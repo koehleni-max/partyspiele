@@ -8,6 +8,7 @@
 // heraus:  {koe: "seite", art: "stand", ...}  einmal je Sekunde, {koe: "seite", art: "zurueck"}  wenn es hier nichts zu schliessen gibt
 import * as PULT from "./beamer_pult.js";
 import { gastLink } from "./beamer.js";
+import { vomTv } from "./ww_regie.js";
 
 const AN = new URLSearchParams(location.search).get("tv") === "1";
 const ZIELE = "button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), select:not([disabled]), summary, [role=button], label.hm-schalter";
@@ -140,6 +141,7 @@ export function starten() {
     if (e.data.art === "taste") taste(e.data.t);
     else if (e.data.art === "spiel") { wunsch = { spiel: String(e.data.id) }; wuenscheErfuellen(); }
     else if (e.data.art === "reiter") { wunsch = { reiter: String(e.data.id) }; wuenscheErfuellen(); }
+    else if (e.data.art === "ww") vomTv(e.data, melden);   // Werwolf mit Spielleiter (ww_regie.js)
   });
   const T = { ArrowLeft: "links", ArrowRight: "rechts", ArrowUp: "hoch", ArrowDown: "runter", Enter: "ok", Escape: "zurueck", XF86Back: "zurueck" };
   document.addEventListener("keydown", (e) => {

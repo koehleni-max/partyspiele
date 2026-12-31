@@ -50,7 +50,8 @@ function spielbar(s, k) {
 export const farbchaos = {
   id: "farbchaos", name: "Farbchaos Extrem", emoji: "🌈", farben: ["#e11d48","#2563eb"], kurz: "Ablegen nach Farbe oder Zahl – mit Stapeln, Tauschen, Schlucken",
   start(namen) {
-    const s = { stapel: neuesDeck(), ablage: [], haende: [], dran: 0, richtung: 1, strafe: 0, farbe: null,
+    // je zehn Mitspieler ein Kartensatz: ab 15 reichte einer nicht mehr zum Austeilen (das Spiel startete nicht)
+    const s = { stapel: Array.from({ length: Math.max(1, Math.ceil(namen.length / 10)) }, neuesDeck).flat(), ablage: [], haende: [], dran: 0, richtung: 1, strafe: 0, farbe: null,
       warte: null, gerufen: {}, gezogen: false, sieger: null, meldung: "Los geht's!" };
     s.haende = namen.map(() => ziehen(s, 7));
     let erste;

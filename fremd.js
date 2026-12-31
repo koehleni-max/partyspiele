@@ -234,7 +234,8 @@ function BOT_WUERFEL(st, uid, probe, gueltig) {
   const haeufig = Number(Object.keys(zaehl).sort((a, b) => zaehl[b] - zaehl[a] || b - a)[0]);
   // bestes Feld bewerten
   const ich = (st.players || []).find((p) => p.userId === uid) || {};
-  let bestes = null, bestPunkte = -1;
+  // auch ein Feld mit Minus-Bewertung (Fuenferpasch streichen, Chance unter 6) ist ein Zug - sonst stand das Spiel fuer immer (31.12.2026)
+  let bestes = null, bestPunkte = -Infinity;
   if (benutzt > 0 && gueltig.includes("scoreCategory")) {
     for (const cat of Object.keys(ich.scoreSheet || {})) {
       if (ich.scoreSheet[cat] !== null) continue;

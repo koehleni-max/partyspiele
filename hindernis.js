@@ -28,6 +28,12 @@ const ZIELPUNKTE = 10;
 function angebot() { return mischen(Object.keys(TEILE)).slice(0, 3); }
 
 function belegt(s, x, y) { return s.teile.some((t) => t.x === x && t.y === y) || "S#Z".includes(KARTE[y][x]); }
+// freie Felder ueber der Laufbahn; ist gar keins mehr frei (viele Mitspieler, viele Runden), ersetzt ein neues Teil ein altes
+function freieFelder(s) {
+  const frei = [];
+  for (let y = 0; y < 10; y++) for (let x = 3; x < 19; x++) if (!belegt(s, x, y)) frei.push({ x, y });
+  return frei;
+}
 
 export const hindernis = {
   id: "fiesbau", weich: false, name: "Fiesbau", emoji: "🏗️", farben: ["#00b3a4","#13406e"], kurz: "Strecke reihum fies bebauen, dann laufen – nur wer ins Ziel kommt, punktet",
@@ -49,7 +55,9 @@ export const hindernis = {
         const x = 3 + zufall(16), y = 6 + zufall(4);
         if (s.wahl[i] === "bombe" || !belegt(s, x, y)) return { typ: "setzen", x, y };
       }
-      return null;
+      // Laufbahn voll: irgendein freies Feld darueber, sonst ein Teil ersetzen - die Runde wartete sonst ewig auf ihn
+      const frei = freieFelder(s), wo = frei.length ? frei : s.teile, z = wo[zufall(wo.length)];
+      return { typ: "setzen", x: z.x, y: z.y };
     }
     if (s.phase === "laufen" && !s.ergebnis[i]) {
       const gefahr = s.teile.filter((t) => t.typ === "stachel" || t.typ === "saege").length;
@@ -70,6 +78,7 @@ export const hindernis = {
         if (typ === "bombe") s.teile = s.teile.filter((t) => Math.abs(t.x - x) > 1 || Math.abs(t.y - y) > 1);
         else if (typ === "brett") { for (let k = 0; k < 3; k++) if (x + k < B && !belegt(s, x + k, y)) s.teile.push({ x: x + k, y, typ: "brett", von: i }); }
         else if (!belegt(s, x, y)) s.teile.push({ x, y, typ, von: i });
+        else if (s.teile.some((t) => t.x === x && t.y === y) && !freieFelder(s).length) s.teile = [...s.teile.filter((t) => t.x !== x || t.y !== y), { x, y, typ, von: i }];
         else return;
         s.gebaut[i] = true;
         if (Object.keys(s.gebaut).length >= n) { s.phase = "laufen"; s.ergebnis = {}; s.laufId = `${s.runde}-${Date.now()}`; }
