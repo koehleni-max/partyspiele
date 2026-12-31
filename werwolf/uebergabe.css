@@ -1,0 +1,130 @@
+/* Werwolf, Weitergeben. Dunkelrot auf Schwarz: rotes, schwaches Licht stört die Nachtsicht am wenigsten und fällt kaum ins Gesicht.
+   Aufbau jeder Ansicht: .ug-kopf (was), .ug-mitte (womit), .ug-fuss (Daumen). Quer stehen Kopf und Fuß links, die Mitte rechts. */
+html.ug-offen,html.ug-offen body{background:#000!important;overflow:hidden!important;overscroll-behavior:none!important}
+html.ug-offen body>*:not(#ug),html.ug-offen body>*:not(#ug) *{visibility:hidden!important;pointer-events:none!important}
+.ug{--schrift:#c4543c;--stark:#dc6a4c;--leise:#a64a36;--flaeche:#1a0705;--rand:#47170f;--an:#6d1c12;--anschrift:#f3a184;--filter:brightness(.62) sepia(.75) hue-rotate(-28deg) saturate(1.7);
+  position:fixed;inset:0;z-index:2147483000;background:#000;color:var(--schrift);font:500 20px/1.3 'Alegreya Sans','Segoe UI',Roboto,sans-serif;font-variant-numeric:lining-nums;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
+.ug-warm{--schrift:#d9bd8c;--stark:#f0d6a2;--leise:#a3875a;--flaeche:#1c120a;--rand:#5a3f20;--an:#7d2017;--anschrift:#ffe2b8;--filter:brightness(.92)}
+:where(.ug) *,:where(.ug) *::before{box-sizing:border-box;margin:0;padding:0}
+.ug [hidden]{display:none!important}
+.ug-b{margin:0;padding:0;font:inherit;color:inherit;background:none;border:0;border-radius:0;outline:0;min-height:0;min-width:0;box-shadow:none;text-shadow:none;letter-spacing:normal;text-transform:none;appearance:none;touch-action:manipulation;cursor:pointer}
+.ug-b:focus-visible{outline:2px solid var(--stark);outline-offset:2px}
+.ug img{pointer-events:none;display:block}
+.ug-platz{position:absolute;inset:0}
+.ug-s{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));animation:ug-ein 160ms linear}
+@keyframes ug-ein{from{opacity:0}}
+.ug-kopf{flex:none;padding:0 54px;text-align:center;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.ug-mitte{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.ug-fuss{flex:none;display:flex;flex-direction:column;gap:12px;text-align:center}
+
+/* ---------- Schrift ---------- */
+.ug-gross{width:100%;white-space:nowrap;line-height:1.12}
+.ug-gross.ug-notbruch{overflow-wrap:anywhere}
+.ug-gross.ug-bricht,.ug-umbruch{white-space:normal;hyphens:manual;text-wrap:balance}
+.ug-titel{font-family:'Grenze Gotisch','Alegreya Sans',serif;font-weight:600;color:var(--stark)}
+.ug-wer{font-family:'Grenze Gotisch','Alegreya Sans',serif;font-weight:600;color:var(--stark);line-height:1.08}
+.ug-satz{font-size:21px;line-height:1.25;text-wrap:balance}
+.ug-frage{font-size:30px;line-height:1.2}
+.ug-fein{font-size:17px;color:var(--leise)}
+
+/* ---------- Knöpfe ---------- */
+.ug-knopf{width:100%;min-height:68px;padding:8px 14px;border:2px solid var(--rand);border-radius:10px;background:var(--flaeche);font-size:25px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.ug-knopf.ug-ja{background:var(--an);border-color:var(--an);color:var(--anschrift)}
+.ug-knopf.ug-hoch{min-height:88px}
+.ug-knopf.ug-leise{min-height:56px;border-color:transparent;background:none;font-size:20px;font-weight:500;color:var(--leise)}
+.ug-knopf.ug-aus{background:var(--flaeche);border-color:var(--flaeche);color:var(--leise)}
+.ug-knopf:active,.ug-name:active,.ug-trank:active,.ug-kwahl:active{filter:brightness(1.35)}
+.ug-unsichtbar{visibility:hidden}
+
+/* ---------- Namen ---------- */
+.ug-wahl .ug-mitte{justify-content:stretch}
+.ug-liste{flex:1;min-height:0;width:100%;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(52px,96px);align-content:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.ug-liste{grid-template-rows:repeat(var(--reihen),minmax(48px,96px));grid-auto-rows:0}
+.ug-zwei{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ug-name{min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 8px;border:2px solid var(--rand);border-radius:10px;background:var(--flaeche);font-weight:700;color:var(--stark);overflow:hidden}
+.ug-name .ug-gross{line-height:1.05}
+.ug-name.ug-an{background:var(--an);border-color:var(--stark);color:var(--anschrift)}
+.ug-name.ug-zu{border-style:dashed;background:none;color:var(--leise);font-weight:500}
+.ug-name small{font-size:15px;line-height:1;font-weight:500}
+.ug-voll{gap:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.ug-voll .ug-zwei{gap:6px}
+.ug-voll .ug-satz{font-size:18px}
+.ug-voll .ug-knopf{min-height:58px}
+.ug-wahl .ug-fuss{flex-direction:row;gap:8px}
+
+/* ---------- Hexe ---------- */
+.ug-traenke{display:flex;gap:12px;width:100%;height:100%;max-height:360px}
+.ug-trank{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 8px;border:2px solid var(--rand);border-radius:12px;background:var(--flaeche)}
+.ug-trank img{flex:0 1 190px;min-height:0;max-width:90%;object-fit:contain;filter:var(--filter)}
+.ug-trank b{font-size:31px;line-height:1.1;color:var(--stark)}
+.ug-trank small{font-size:17px;line-height:1.2}
+.ug-trank-wer{text-align:center;color:var(--anschrift);font-weight:700}
+.ug-trank.ug-an{background:var(--an);border-color:var(--stark)}
+.ug-trank.ug-an b{color:var(--anschrift)}
+.ug-trank.ug-aus{background:none;border-style:dashed}
+.ug-trank.ug-aus b,.ug-trank.ug-aus small{color:var(--leise)}
+.ug-trank.ug-aus img{opacity:.55}
+
+/* ---------- Karten ---------- */
+.ug-ansehen .ug-mitte{justify-content:stretch}
+.ug-buehne{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ug-karte{flex:1 1 0;min-height:0;max-width:100%;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:2px solid var(--rand);background:var(--flaeche);display:flex;align-items:center;justify-content:center}
+.ug-karte img{width:100%;height:100%;object-fit:cover;filter:var(--filter)}
+.ug-ohnebild b{font:600 120px/1 'Grenze Gotisch',serif;color:var(--leise)}
+/* feste Höhe, damit Vorder- und Rückseite gleich groß sind und die Knöpfe nie wandern */
+.ug-rolle{flex:none;width:100%;height:128px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.ug-griff{height:112px;width:100%;border:3px solid var(--stark);border-radius:16px;background:var(--flaeche);font-size:28px;font-weight:700;color:var(--stark);touch-action:none}
+.ug-griff.ug-haelt{background:var(--an);color:var(--anschrift)}
+.ug-karten{flex:1;min-height:0;width:100%;display:flex;justify-content:center;gap:10px}
+.ug-kwahl{flex:1;min-width:0;max-width:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--stark)}
+.ug-kwahl .ug-karte{flex:0 1 auto;width:100%}
+.ug-herz{width:120px;height:120px;object-fit:contain;filter:var(--filter)}
+.ug-sicher .ug-mitte,.ug-weiter .ug-mitte{gap:4px}
+.ug-sicher .ug-kopf .ug-satz{font-size:26px}
+
+/* ---------- Siegel ---------- */
+.ug-siegel{position:relative;flex:none;touch-action:none}
+.ug-siegel i{position:absolute;inset:14%;background:url(bild/siegel-wolf.webp) center/contain no-repeat;filter:brightness(.55)}
+.ug-siegel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ug-siegel circle{fill:none;stroke:var(--rand);stroke-width:4}
+.ug-siegel .ug-ring{opacity:0;stroke:var(--stark);stroke-width:7;stroke-dasharray:100 100;stroke-dashoffset:101;transition:stroke-dashoffset 180ms linear}
+.ug-siegel.ug-haelt .ug-ring{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 1500ms linear}
+.ug-siegel-gross{width:176px;height:176px;margin:26px 0 6px}
+.ug-siegel-klein{position:absolute;z-index:3;top:calc(4px + env(safe-area-inset-top));right:calc(4px + env(safe-area-inset-right));width:56px;height:56px}
+.ug-siegel-klein i{inset:22%;filter:brightness(.4)}
+.ug-siegel-klein svg{inset:10%;width:80%;height:80%}
+.ug-siegel-klein:not(.ug-haelt) circle:not(.ug-ring){stroke:none}
+.ug-siegel-tipp{position:absolute;opacity:0;font-size:17px;font-weight:700;color:var(--stark);background:#000;padding:2px 6px;pointer-events:none}
+.ug-siegel-klein .ug-siegel-tipp{top:100%;right:4px}
+.ug-siegel-gross .ug-siegel-tipp{top:42%;left:50%;transform:translateX(-50%)}
+.ug-durch .ug-siegel-tipp{opacity:1}
+.ug-siegel-gross.ug-kurz .ug-siegel-tipp{animation:ug-tipp 1400ms linear}   /* das kleine verrät nicht, dass man es halten kann */
+@keyframes ug-tipp{0%,80%{opacity:1}100%{opacity:0}}
+
+/* ---------- Schwarze Fläche ---------- */
+.ug-deckel{position:absolute;inset:0;z-index:2;width:100%;height:100%;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ug-deckel-gross{font:600 60px/1 'Grenze Gotisch','Alegreya Sans',serif;color:var(--schrift)}
+.ug-deckel-klein{font-size:21px;color:var(--leise)}
+.ug-deckel-fuss{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:16px;color:var(--leise);opacity:.75}
+
+/* ---------- Kleine und quer gehaltene Handys ---------- */
+@media (max-height:700px) and (orientation:portrait){
+  .ug-s{gap:9px}.ug-fuss{gap:9px}.ug-knopf{min-height:60px}.ug-knopf.ug-hoch{min-height:76px}
+  .ug-griff{height:92px}.ug-rolle{height:112px}.ug-satz{font-size:19px}.ug-siegel-gross{width:156px;height:156px}.ug-herz{width:92px;height:92px}
+}
+@media (orientation:landscape){
+  .ug-s{display:grid;grid-template:"k m" minmax(0,1fr) "f m" auto / minmax(0,2fr) minmax(0,3fr);gap:10px 18px}
+  .ug-kopf{grid-area:k;padding:0;overflow:hidden}.ug-mitte{grid-area:m}.ug-fuss{grid-area:f}
+  .ug-wahl .ug-mitte,.ug-kartenwahl .ug-mitte,.ug-hexe .ug-mitte,.ug-ansehen .ug-mitte{padding-right:44px}
+  .ug-schloss,.ug-start{display:flex}.ug-schloss .ug-fuss{flex-direction:row}
+  .ug-zwei,.ug-liste{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--reihen-quer),minmax(44px,80px))}
+  .ug-drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ug-buehne{flex-direction:row;justify-content:center}.ug-karte{flex:none;height:100%}.ug-rolle{height:auto;flex:1;width:auto;min-width:0;align-self:center}
+  .ug-kwahl .ug-karte{width:auto;height:auto;flex:1}
+  .ug-wahl .ug-fuss{flex-direction:column}
+  .ug-griff{height:84px}.ug-knopf{min-height:56px}.ug-knopf.ug-hoch{min-height:64px}
+  .ug-siegel-gross{width:116px;height:116px;margin:4px 0 0}.ug-herz{width:64px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){.ug-s{animation:none}}
